@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabungan Lucu 🌸</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { --pink: #FFD1DC; --peach: #FFDAC1; --blue: #E2F0CB; --purple: #E1E5F2; --text: #6B6B6B; }
+        body { font-family: 'Quicksand', sans-serif; background-color: #FFF5F7; color: var(--text); padding: 10px; display: flex; justify-content: center; }
+        /* Mengubah lebar menjadi 100% agar memenuhi layar HP */
+        .app { width: 100%; max-width: 500px; }
+        .card { background: white; border: 3px solid var(--pink); border-radius: 40px; padding: 25px; box-shadow: 8px 8px 0px var(--peach); margin-bottom: 30px; position: relative; }
+        .card::before, .card::after { content: ''; position: absolute; top: -20px; width: 30px; height: 30px; background: white; border: 3px solid var(--pink); border-radius: 8px; transform: rotate(45deg); z-index: -1; }
+        .card::before { left: 30px; } .card::after { right: 30px; }
+        .menu-bar { display: flex; gap: 10px; margin-bottom: 20px; }
+        .menu-btn { flex: 1; padding: 10px; border: none; border-radius: 50px; font-weight: bold; cursor: pointer; background: linear-gradient(145deg, #fbbde3, #e6e6e6); box-shadow: 4px 4px 8px #a9d1f8, -4px -4px 8px #ffffff; color: #555; }
+        .menu-btn.active { background: var(--pink); color: white; }
+        input, select { width: 100%; padding: 12px; border: 2px solid var(--purple); border-radius: 15px; margin: 5px 0; box-sizing: border-box; font-size: 16px; }
+        button { width: 100%; padding: 12px; border: none; border-radius: 50px; font-weight: bold; cursor: pointer; margin-top: 10px; background: linear-gradient(145deg, #FFD1DC, #ffc0cb); font-size: 16px; }
+        .list-item { background: #FFFBF0; padding: 12px; border-radius: 15px; margin-bottom: 10px; border-left: 5px solid var(--pink); display: flex; justify-content: space-between; align-items: center; }
+        .done { text-decoration: line-through; opacity: 0.5; }
+        .content { display: none; } .content.active { display: block; }
+    </style>
+</head>
+<body>
+    
+</body>
+</html>
+
+<div id="pinOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#FFF5F7; z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+    <h3 id="pinTitle">Buat PIN Baru 🌸</h3>
+    <input type="password" id="pinInput" placeholder="Masukkan 4 Digit PIN" style="width:200px; text-align:center;">
+    <button id="btnPin" onclick="aturPin()" style="width:200px;">Simpan PIN ✨</button>
+</div>
+
+<script>
+    // Cek apakah sudah punya PIN atau belum
+    document.addEventListener("DOMContentLoaded", () => {
+        let savedPin = localStorage.getItem("userPin");
+        if (savedPin) {
+            document.getElementById("pinTitle").innerText = "Masukkan PIN 🌸";
+            document.getElementById("btnPin").innerText = "Buka Aplikasi ✨";
+        }
+        updateUI();
+    });
+
+    function aturPin() {
+        let inputPin = document.getElementById("pinInput").value;
+        let savedPin = localStorage.getItem("userPin");
+
+        if (!savedPin) {
+            // Proses Registrasi PIN
+            if (inputPin.length === 4) {
+                localStorage.setItem("userPin", inputPin);
+                document.getElementById("pinOverlay").style.display = "none";
+            } else {
+                alert("PIN harus 4 digit ya, Besti! 🌸");
+            }
+        } else {
+            // Proses Login
+            if (inputPin === savedPin) {
+                document.getElementById("pinOverlay").style.display = "none";
+            } else {
+                alert("PIN salah, coba lagi! 🌸");
+            }
+        }
+    }
+</script>
+
+<div class="app">
+    <h2 style="text-align:center">Tabungan Impian 🌸</h2>
+    <div class="card" style="display: flex; flex-direction: column; align-items: center;">
+        <h3 style="text-align:center">Saldo: Rp <span id="saldo">0</span></h3>
+        <div style="width: 100%; height: 180px; margin: 10px 0;">
+            <canvas id="myChart"></canvas>
+        </div>
+    </div>
+
+    <div class="menu-bar">
+        <button class="menu-btn active" onclick="bukaTab(event, 'dashboard')">Home</button>
+        <button class="menu-btn" onclick="bukaTab(event, 'wishlist')">Wishlist</button>
+        <button class="menu-btn" onclick="bukaTab(event, 'riwayat')">Log</button>
+    </div>
+
+    <div id="dashboard" class="content active card">
+        <input type="number" id="jumlah" placeholder="Nominal (Rp)">
+        
+        <select id="kategoriMasuk">
+            <option value="💰 Gajian">💰 Gajian</option>
+            <option value="📈 Sampingan">📈 Sampingan</option>
+            <option value="✨ Lainnya">✨ lainnya</option>
+        </select>
+
+        <select id="kategoriKeluar">
+            <option value="🍔 Makan">🍔 Makan</option>
+            <option value="🛍️ Belanja">🛍️ Belanja</option>
+            <option value="🚌 Transport">🚌 Transport</option>
+            <option value="✨ Lainnya">✨ Lainnya</option>
+        </select>
+
+        <button onclick="updateSaldo('masuk')">Uang Masuk 💰</button>
+        <button onclick="updateSaldo('keluar')">Uang Keluar 💸</button>
+    </div>
+
+    <div id="wishlist" class="content card">
+        <input type="text" id="namaBarang" placeholder="Nama Barang">
+        <input type="number" id="hargaBarang" placeholder="Harga">
+        <button onclick="tambahWishlist()">Tambah Impian ✨</button>
+        <ul id="listWishlist" style="list-style:none; padding:0;"></ul>
+    </div>
+
+    <div id="riwayat" class="content card">
+        <h4>Riwayat Transaksi</h4>
+        <ul id="listRiwayat" style="list-style:none; padding:0;"></ul>
+        <hr>
+        <h4>Sampah 🗑️</h4>
+        <ul id="listSampah" style="list-style:none; padding:0;"></ul>
+    </div>
+</div>
+
+<script>
+    let chart;
+    function cekPin() {
+        let pin = document.getElementById("pinInput").value;
+        if (pin === "1234") { // Ganti "1234" ini dengan PIN keinginanmu
+            document.getElementById("pinOverlay").style.display = "none";
+        } else {
+            alert("PIN salah, coba lagi ya besti! 🌸");
+        }
+    }
+
+    function getStoredData() {
+        return {
+            riwayat: JSON.parse(localStorage.getItem("riwayat") || "[]"),
+            sampah: JSON.parse(localStorage.getItem("sampah") || "[]"),
+            wishlist: JSON.parse(localStorage.getItem("wishlist") || "[]")
+        };
+    }
+
+    function updateUI() {
+        let data = getStoredData();
+        document.getElementById("saldo").innerText = parseInt(localStorage.getItem("saldo") || 0).toLocaleString();
+        
+        let listR = document.getElementById("listRiwayat");
+        listR.innerHTML = "";
+        data.riwayat.forEach(item => {
+            listR.innerHTML += `<li class="list-item"><div><b>${item.kat}</b><br><small>${item.aksi} • ${item.tgl}</small></div> <b>Rp ${item.n.toLocaleString()}</b> <button onclick="hapusKeSampah(${item.id})" style="width:auto">🗑️</button></li>`;
+        });
+
+        let listS = document.getElementById("listSampah");
+        listS.innerHTML = "";
+        data.sampah.forEach(item => {
+            listS.innerHTML += `<li class="list-item"><div><s>${item.kat}</s><br><small>Dihapus • ${item.tgl}</small></div> <button onclick="hapusPermanen(${item.id})" style="width:auto">❌</button></li>`;
+        });
+
+        renderWishlistUI();
+
+        let m = parseInt(localStorage.getItem("masuk") || 0);
+        let k = parseInt(localStorage.getItem("keluar") || 0);
+        if (chart) chart.destroy();
+        chart = new Chart(document.getElementById('myChart').getContext('2d'), {
+            type: 'pie',
+            data: { labels: ['Masuk', 'Keluar'], datasets: [{ data: [m, k], backgroundColor: ['#FFD1DC', '#FFDAC1'] }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } } }
+        });
+    }
+
+    function updateSaldo(aksi) {
+        let n = parseInt(document.getElementById("jumlah").value);
+        if (isNaN(n)) return;
+        let kat = (aksi === 'masuk') ? document.getElementById("kategoriMasuk").value : document.getElementById("kategoriKeluar").value;
+        let s = parseInt(localStorage.getItem("saldo") || 0);
+        if (aksi === 'masuk') { s += n; localStorage.setItem("masuk", parseInt(localStorage.getItem("masuk")||0)+n); } 
+        else { s -= n; localStorage.setItem("keluar", parseInt(localStorage.getItem("keluar")||0)+n); }
+        localStorage.setItem("saldo", s);
+        let data = getStoredData();
+        data.riwayat.unshift({ id: Date.now(), aksi, n, kat, tgl: new Date().toLocaleDateString('id-ID') });
+        localStorage.setItem("riwayat", JSON.stringify(data.riwayat));
+        updateUI();
+        document.getElementById("jumlah").value = "";
+    }
+
+    function tambahWishlist() {
+        let nama = document.getElementById("namaBarang").value;
+        let harga = document.getElementById("hargaBarang").value;
+        if (!nama || !harga) return;
+        let wishlist = JSON.parse(localStorage.getItem("wishlist") || "[]");
+        wishlist.push({ id: Date.now(), nama, harga, done: false });
+        localStorage.setItem("wishlist", JSON.stringify(wishlist));
+        renderWishlistUI();
+        document.getElementById("namaBarang").value = "";
+        document.getElementById("hargaBarang").value = "";
+    }
+
+    function renderWishlistUI() {
+        let list = document.getElementById("listWishlist");
+        list.innerHTML = "";
+        JSON.parse(localStorage.getItem("wishlist") || "[]").forEach(w => {
+            list.innerHTML += `<li class="list-item"><span class="${w.done ? 'done' : ''}" onclick="toggleWishlist(${w.id})">${w.nama}</span> <b>Rp ${parseInt(w.harga).toLocaleString()}</b> <button onclick="hapusWishlist(${w.id})" style="width:auto">X</button></li>`;
+        });
+    }
+
+    function toggleWishlist(id) {
+        let list = JSON.parse(localStorage.getItem("wishlist") || "[]");
+        let item = list.find(x => x.id === id);
+        item.done = !item.done;
+        localStorage.setItem("wishlist", JSON.stringify(list));
+        renderWishlistUI();
+    }
+
+    function hapusWishlist(id) {
+        localStorage.setItem("wishlist", JSON.stringify(JSON.parse(localStorage.getItem("wishlist") || "[]").filter(x => x.id !== id)));
+        renderWishlistUI();
+    }
+
+    function hapusKeSampah(id) {
+        let data = getStoredData();
+        let index = data.riwayat.findIndex(x => x.id === id);
+        data.sampah.unshift(data.riwayat.splice(index, 1)[0]);
+        localStorage.setItem("riwayat", JSON.stringify(data.riwayat));
+        localStorage.setItem("sampah", JSON.stringify(data.sampah));
+        updateUI();
+    }
+
+    function hapusPermanen(id) {
+        let data = getStoredData();
+        data.sampah = data.sampah.filter(x => x.id !== id);
+        localStorage.setItem("sampah", JSON.stringify(data.sampah));
+        updateUI();
+    }
+
+    function bukaTab(evt, tabId) {
+        document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        evt.currentTarget.classList.add('active');
+    }
+
+    document.addEventListener("DOMContentLoaded", updateUI);
+</script>
+</body>
+</html>
